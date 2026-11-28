@@ -1,0 +1,82 @@
+// Modelo de datos de grapy.
+// Explicación y contrato de la API: docs/arquitectura/base-de-datos.md
+// No se cambia sin avisar a todo el equipo.
+
+Project grapy {
+  database_type: 'PostgreSQL'
+}
+
+Table productores {
+  id uuid [pk, default: `gen_random_uuid()`]
+  nombre text [not null, unique]
+}
+
+Table variedades {
+  id uuid [pk, default: `gen_random_uuid()`]
+  nombre text [not null, unique]
+}
+
+Table destinos {
+  id uuid [pk, default: `gen_random_uuid()`]
+  nombre text [not null, unique]
+  tipo text [not null, note: "CHECK (tipo IN ('tanque','prensa','barrica'))"]
+}
+
+Table lotes {
+  id uuid [pk, default: `gen_random_uuid()`]
+  codigo text [not null, unique, default: `'L-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('lote_codigo_seq')::text, 4, '0')`, note: 'Lo genera la base. Secuencia lote_codigo_seq con MAXVALUE 9999']
+  productor_id uuid [not null]
+  variedad_id uuid [not null]
+  zona text [not null, note: "CHECK (zona IN ('Uriondo','San Lorenzo','Valle de la Concepción'))"]
+  vinedo text [null]
+  peso_kg numeric(10,2) [not null, note: 'CHECK (peso_kg > 0)']
+  observaciones text [null]
+  origen_registro text [not null, note: "CHECK (origen_registro IN ('Manual','IA'))"]
+  fecha_recepcion timestamptz [not null, default: `now()`]
+
+  indexes {
+    productor_id
+    variedad_id
+    fecha_recepcion
+  }
+}
+
+Table movimientos {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lote_id uuid [not null]
+  origen_id uuid [null, note: 'Vacío solo en el movimiento de recepción']
+  destino_id uuid [not null, note: 'CHECK (origen_id IS NULL OR origen_id <> destino_id)']
+  kg numeric(10,2) [not null, note: 'CHECK (kg > 0)']
+  fecha timestamptz [not null, default: `now()`]
+
+  indexes {
+    lote_id
+    origen_id
+    destino_id
+  }
+
+  Note: '''
+  Índice único parcial (un solo movimiento de recepción por lote):
+  CREATE UNIQUE INDEX ux_movimientos_recepcion ON movimientos (lote_id) WHERE origen_id IS NULL;
+  '''
+}
+
+Table ia_registros {
+  id uuid [pk, default: `gen_random_uuid()`]
+  texto_entrada text [not null]
+  json_salida jsonb [null, note: 'Respuesta propuesta a la persona. Vacío si la IA falló']
+  error text [null]
+  modelo text [not null]
+  latencia_ms integer [not null, note: 'CHECK (latencia_ms >= 0)']
+  creado_en timestamptz [not null, default: `now()`]
+  lote_id uuid [null, unique, note: 'Con valor: la propuesta terminó en un lote guardado']
+  campos_corregidos "text[]" [null, note: 'Vacío si no hay lote. Arreglo sin elementos: no se corrigió nada']
+}
+
+// Todas las claves foráneas usan ON DELETE RESTRICT.
+Ref: lotes.productor_id > productores.id [delete: restrict]
+Ref: lotes.variedad_id > variedades.id [delete: restrict]
+Ref: movimientos.lote_id > lotes.id [delete: restrict]
+Ref: movimientos.origen_id > destinos.id [delete: restrict]
+Ref: movimientos.destino_id > destinos.id [delete: restrict]
+Ref: ia_registros.lote_id - lotes.id [delete: restrict]

@@ -1,0 +1,161 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "productores",
+        "schemaName": "public",
+        "x": 288.05262011400987,
+        "y": -121.36256673000548
+      },
+      {
+        "name": "variedades",
+        "schemaName": "public",
+        "x": 282.6398236411861,
+        "y": 17.028902288111993
+      },
+      {
+        "name": "destinos",
+        "schemaName": "public",
+        "x": 223.09906244012524,
+        "y": 200.26111391868852
+      },
+      {
+        "name": "lotes",
+        "schemaName": "public",
+        "x": 598.4842774963547,
+        "y": -106.92844280247556
+      },
+      {
+        "name": "movimientos",
+        "schemaName": "public",
+        "x": 658.6741267284547,
+        "y": 309.85688560495106
+      },
+      {
+        "name": "ia_registros",
+        "schemaName": "public",
+        "x": 1009.7588164905061,
+        "y": -37.63603622448332
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "productor_id"
+        ],
+        "firstTableName": "lotes",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "productores",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "variedad_id"
+        ],
+        "firstTableName": "lotes",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "variedades",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "lote_id"
+        ],
+        "firstTableName": "movimientos",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "lotes",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "origen_id"
+        ],
+        "firstTableName": "movimientos",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "destinos",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "destino_id"
+        ],
+        "firstTableName": "movimientos",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "destinos",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "lote_id"
+        ],
+        "firstTableName": "ia_registros",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "id"
+        ],
+        "secondTableName": "lotes",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "peso_kg"
+        ],
+        "firstTableName": "lotes",
+        "firstSchemaName": "public",
+        "firstRelation": "0..*",
+        "secondFieldNames": [
+          "vinedo"
+        ],
+        "secondTableName": "lotes",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      }
+    ],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}
