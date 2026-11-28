@@ -91,7 +91,12 @@ docs/
     └── base-de-datos.dbml
 ```
 
+<<<<<<< Updated upstream
 De esta lista, por ahora existen este documento, `arquitectura/contrato-frontend.md`, `arquitectura/base-de-datos.md`, `arquitectura/despliegue-render.md` y `diagramas/base-de-datos.dbml`.
+=======
+De esta lista, por ahora existen este documento, el contrato del frontend y el modelo en `diagramas/`.
+Por ahora existen este documento, `arquitectura/base-de-datos.md` y `diagramas/base-de-datos.dbml`.
+>>>>>>> Stashed changes
 
 - Diagrama del README: **Mermaid**, obligatorio.
 - Diagramas complejos: **PlantUML** (`.puml`).
