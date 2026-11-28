@@ -1,0 +1,60 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.campo__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  font-weight: 700;
+}
+
+.campo__opcional {
+  color: var(--color-texto-suave);
+  font-weight: 400;
+}
+
+.campo__marca {
+  padding: 2px var(--e2);
+  border-radius: 4px;
+  background: var(--color-verificar);
+  font-size: 0.875rem;
+}
+
+.campo :is(input, select, textarea) {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--e3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-superficie);
+  color: inherit;
+  font: inherit;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+/* El borde usa un tono oscuro del ámbar para distinguirse sobre blanco */
+.campo--verificar :is(input, select, textarea) {
+  border: 2px solid #8a5a00;
+  background-color: #fff3cc;
+}
+
+.campo--error :is(input, select, textarea) {
+  border: 2px solid var(--color-error);
+}
+
+.campo__nota {
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.campo--error .campo__nota {
+  color: var(--color-error);
+  font-weight: 700;
+}
