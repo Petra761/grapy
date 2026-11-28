@@ -1,5 +1,9 @@
 import { obtener } from '@/shared/http';
-import type { FichaPublica, LoteDetalle } from '@/shared/tipos';
+import type { FichaPublica, LoteDetalle, LoteResumen } from '@/shared/tipos';
+
+export function listarLotes(): Promise<LoteResumen[]> {
+  return obtener<LoteResumen[]>('/api/lotes');
+}
 
 export function obtenerLote(id: string): Promise<LoteDetalle> {
   return obtener<LoteDetalle>(`/api/lotes/${encodeURIComponent(id)}`);
