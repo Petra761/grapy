@@ -3,7 +3,6 @@ using Grapy.Api.Controllers;
 using Grapy.Api.Data;
 using Grapy.Api.Repositories;
 using Grapy.Api.Services;
-using Grapy.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 // Carga el .env de la raíz del repositorio. Las variables ya definidas tienen prioridad.

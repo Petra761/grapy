@@ -1,6 +1,6 @@
 using Grapy.Api.Dtos.IA;
 
-namespace Grapy.Api.Services.Interfaces;
+namespace Grapy.Api.Services;
 
 public interface IInterpretacionIaService
 {

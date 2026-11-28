@@ -22,4 +22,8 @@ public class ReglaDeNegocioException : Exception
 
     public static ReglaDeNegocioException Conflicto(string mensaje) =>
         new(StatusCodes.Status409Conflict, mensaje);
+
+    /// <summary>Un servicio externo (la IA) no está disponible.</summary>
+    public static ReglaDeNegocioException NoDisponible(string mensaje) =>
+        new(StatusCodes.Status503ServiceUnavailable, mensaje);
 }

@@ -1,4 +1,5 @@
 using Grapy.Api.Dtos;
+using Grapy.Api.Dtos.IA;
 
 namespace Grapy.Api.Services;
 
@@ -7,7 +8,7 @@ namespace Grapy.Api.Services;
 /// </summary>
 public static class ComparadorDeCorrecciones
 {
-    public static string[] Comparar(InterpretacionIaDto propuesta, CrearLoteDto lote)
+    public static string[] Comparar(InterpretarResponse propuesta, CrearLoteDto lote)
     {
         var corregidos = new List<string>();
 

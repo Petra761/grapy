@@ -42,10 +42,12 @@ Lee, en este orden:
 | Proyecto base | `dotnet build` con SDK 11.0.100: 0 errores, 0 advertencias. Herramientas restauradas: CSharpier 1.4.2 y `dotnet-ef` 10.0.15 |
 | Docker de la API | `backend/Dockerfile` y `backend/.dockerignore` creados, **sin commit**. `docker build` correcto; el contenedor arranca y una ruta inexistente responde 404 como ProblemDetails (título en inglés) |
 | `.env` | Creado, ignorado por Git, con clave local y `ConnectionStrings__Default`. La clave de Groq está vacía |
-| Base de datos | `grapy-db-1` (PostgreSQL 18.7) en `localhost:5432`, sana, acepta la clave de `.env`. Sin tablas todavía |
+| Base de datos | `grapy-db-1` (PostgreSQL 18.7) en `localhost:5433`, sana, acepta la clave de `.env`. Se cambió de 5432 a 5433 porque el servicio de Windows `postgresql-x64-18` ocupa el 5432 |
 | Otros contenedores | `lab_db` y `lab_web` (otro proyecto) se detuvieron a pedido del usuario. Tienen `restart=always`: pueden volver al reiniciar Docker y ocupar el puerto 5432. No los borres; si estorban, avisa |
 
 ### Uso de `.env`
+
+**Actualización:** desde el merge con `develop`, la API carga el `.env` de la raíz con DotNetEnv y ya no hace falta exportar la variable. Lo siguiente queda como referencia.
 
 `.claude/settings.json` bloquea su lectura: no lo abras ni imprimas su contenido. El usuario aprobó que los comandos carguen la cadena de conexión en el proceso sin mostrarla. En Bash, desde la raíz y en el mismo comando que ejecuta `dotnet`:
 

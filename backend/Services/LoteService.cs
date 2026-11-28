@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Grapy.Api.Dtos;
+using Grapy.Api.Dtos.IA;
 using Grapy.Api.Models;
 using Grapy.Api.Repositories;
 
@@ -249,7 +250,7 @@ public class LoteService(ILoteRepository repositorio) : ILoteService
             throw ReglaDeNegocioException.Conflicto("El registro de IA ya se usó en otro lote.");
         }
 
-        var propuesta = JsonSerializer.Deserialize<InterpretacionIaDto>(
+        var propuesta = JsonSerializer.Deserialize<InterpretarResponse>(
             registro.JsonSalida,
             JsonSerializerOptions.Web
         ) ?? throw new InvalidOperationException("json_salida del registro de IA está vacío.");
