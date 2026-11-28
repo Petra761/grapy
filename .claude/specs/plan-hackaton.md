@@ -56,10 +56,13 @@ JSON en camelCase, ids GUID, errores como ProblemDetails en español.
 En la respuesta de IA cada campo es `{valor, id (null si no está en la lista), confianza, porVerificar}`. `origenRegistro` es `"Manual"` o `"IA"`.
 
 ## Herberth: frontend
+**El frontend se rehace según `docs/arquitectura/contrato-frontend.md`, que manda sobre esta sección** (Tailwind y shadcn/ui, un hito por vez; el flujo de recepción puede cambiar).
+
 Archivos en `frontend/` y el `package.json` raíz (compartido).
 - Rutas en `app/`: `/` recepción, `/lotes` lista, `/lotes/:id` detalle (QR + movimiento), `/origen/:id` pública.
-- `features/recepcion`: caja de texto + "Entender", formulario, campos dudosos resaltados, preguntas por faltantes, alerta si pasa de 20 000 kg, "Guardar entrega". Si la IA falla, aviso y formulario usable. Al guardar navega a `/lotes/:id` (así no se importa entre features).
-- `features/lotes`: lista, detalle, QR descargable, movimiento mostrando el saldo resultante antes de confirmar, página pública.
+- Diseño y voz: ver `DESIGN.md`. Prioridad al celular.
+- `features/recepcion`: pestañas "Con asistente" y "Manual"; campos dudosos resaltados sin trabar, preguntas por faltantes, alerta si pasa de 20 000 kg. Pasos: datos → resumen ("Corregir" o "Guardar entrega") → lote con QR. Si la IA falla, aviso y formulario usable. Al guardar navega a `/lotes/:id` (así no se importa entre features).
+- `features/lotes`: lista con buscador en el navegador, detalle, QR descargable, botón "Mover" en cada saldo mostrando el resultado antes de confirmar, y ficha del QR (`/origen/:id`) para personal de bodega con botón "Ver saldos y mover".
 - `shared/`: cliente HTTP, y datos simulados activables con `VITE_USE_MOCKS=true`; sin eso, proxy de Vite a la API.
 - `components/`: botón, campo y selector grandes, pensados para celular.
 - Dependencias: `react`, `react-dom`, `react-router`, `vite`, `typescript`, `qrcode.react`, `prettier`. CSS normal. pnpm vía `corepack enable` (hoy no está instalado).

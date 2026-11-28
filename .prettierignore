@@ -1,0 +1,13 @@
+# C# se formatea solo con CSharpier
+backend/
+.config/
+# Archivos que no son de la aplicación o ya existían
+.claude/
+.agents/
+docs/
+AGENTS.md
+CLAUDE.md
+README.md
+docker-compose.yml
+pnpm-lock.yaml
+dist/
