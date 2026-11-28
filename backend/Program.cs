@@ -10,10 +10,13 @@ Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-var cadenaConexion = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException(
-        "Falta la cadena de conexión: define la variable de entorno ConnectionStrings__Default."
-    );
+// Acepta el formato de Npgsql o la URL postgresql:// que entrega Render.
+var cadenaConexion = CadenaDeConexion.Normalizar(
+    builder.Configuration.GetConnectionString("Default")
+        ?? throw new InvalidOperationException(
+            "Falta la cadena de conexión: define la variable de entorno ConnectionStrings__Default."
+        )
+);
 
 builder.Services.AddDbContext<GrapyDbContext>(options =>
     options.UseNpgsql(cadenaConexion).UseSnakeCaseNamingConvention()
@@ -40,6 +43,13 @@ builder.Services.AddHttpClient<IInterpretacionIaService, InterpretacionIaService
 );
 
 var app = builder.Build();
+
+// Aplica las migraciones pendientes al arrancar: el plan gratis de Render no permite
+// ejecutar comandos antes del despliegue.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<GrapyDbContext>().Database.Migrate();
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
