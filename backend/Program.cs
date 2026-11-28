@@ -1,8 +1,13 @@
+using DotNetEnv;
 using Grapy.Api.Controllers;
 using Grapy.Api.Data;
 using Grapy.Api.Repositories;
 using Grapy.Api.Services;
+using Grapy.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+
+// Carga el .env de la raíz del repositorio. Las variables ya definidas tienen prioridad.
+Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +34,8 @@ builder.Services.AddProblemDetails(options =>
 );
 builder.Services.AddExceptionHandler<ManejadorDeErrores>();
 builder.Services.AddOpenApi();
+
+builder.Services.AddHttpClient<IInterpretacionIaService, InterpretacionIaService>();
 
 var app = builder.Build();
 
