@@ -1,7 +1,9 @@
+using Grapy.Api.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace Grapy.Api.Controllers;
@@ -43,9 +45,12 @@ public class ManejadorDeErrores(
         CancellationToken cancellationToken
     )
     {
-        var estado = exception is BadHttpRequestException solicitudInvalida
-            ? solicitudInvalida.StatusCode
-            : StatusCodes.Status500InternalServerError;
+        var (estado, detalle) = exception switch
+        {
+            ReglaDeNegocioException regla => (regla.Estado, regla.Message),
+            BadHttpRequestException solicitudInvalida => (solicitudInvalida.StatusCode, null),
+            _ => (StatusCodes.Status500InternalServerError, (string?)null),
+        };
 
         if (estado == StatusCodes.Status500InternalServerError)
         {
@@ -58,7 +63,7 @@ public class ManejadorDeErrores(
             {
                 HttpContext = httpContext,
                 Exception = exception,
-                ProblemDetails = new ProblemDetails { Status = estado },
+                ProblemDetails = new ProblemDetails { Status = estado, Detail = detalle },
             }
         );
     }
@@ -114,6 +119,9 @@ public class ManejadorDeErrores(
     {
         // Los campos obligatorios se marcan con [Required] y mensaje en español.
         options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+        // Las claves de "errors" usan los nombres del JSON (camelCase).
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
 
         var mensajes = options.ModelBindingMessageProvider;
         mensajes.SetValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");

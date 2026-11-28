@@ -4,8 +4,11 @@ public class Lote
 {
     public Guid Id { get; set; }
 
-    /// <summary>Lo genera la base de datos con la secuencia lote_codigo_seq.</summary>
-    public string Codigo { get; set; } = string.Empty;
+    /// <summary>
+    /// Lo genera la base de datos con la secuencia lote_codigo_seq.
+    /// Empieza en null para que EF no lo envíe en el INSERT y lea el valor generado.
+    /// </summary>
+    public string Codigo { get; set; } = null!;
 
     public Guid ProductorId { get; set; }
     public Productor Productor { get; set; } = null!;

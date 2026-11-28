@@ -16,6 +16,8 @@ builder.Services.AddDbContext<GrapyDbContext>(options =>
 );
 builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
+builder.Services.AddScoped<ILoteRepository, LoteRepository>();
+builder.Services.AddScoped<ILoteService, LoteService>();
 
 builder
     .Services.AddControllers(ManejadorDeErrores.ConfigurarMensajes)
