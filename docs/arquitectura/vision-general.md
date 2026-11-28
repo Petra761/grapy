@@ -14,6 +14,7 @@ Monorepo con React, .NET 10 y PostgreSQL. Las carpetas de código **todavía no 
 ├── .config/               herramientas de .NET (CSharpier)
 ├── AGENTS.md              reglas del equipo
 ├── CLAUDE.md              reglas propias de Claude Code
+├── DESIGN.md              diseño del frontend
 ├── README.md
 └── package.json           comandos de la raíz
 ```
@@ -52,9 +53,12 @@ frontend/src/
 │   ├── types.ts
 │   └── index.ts      lo público de la feature
 ├── components/       componentes reutilizables
+│   └── ui/           componentes de shadcn/ui
 ├── shared/           cliente HTTP y utilidades
-└── app/              rutas y layout
+└── app/              rutas, layout y el CSS global
 ```
+
+El frontend usa **Tailwind CSS** y **shadcn/ui**. Antes de tocarlo, lee el [contrato del frontend](contrato-frontend.md).
 
 | Regla | Detalle |
 |---|---|
@@ -70,6 +74,7 @@ frontend/src/
 docs/
 ├── evento/reglas.md
 ├── arquitectura/vision-general.md
+├── arquitectura/contrato-frontend.md
 ├── arquitectura/decisiones.md
 ├── producto/problema-y-alcance.md
 ├── producto/impacto-y-viabilidad.md
@@ -81,7 +86,7 @@ docs/
     └── base-de-datos.dbml
 ```
 
-Por ahora solo existe este documento.
+De esta lista, por ahora existen este documento, el contrato del frontend y el modelo en `diagramas/`.
 
 - Diagrama del README: **Mermaid**, obligatorio.
 - Diagramas complejos: **PlantUML** (`.puml`).
@@ -89,6 +94,6 @@ Por ahora solo existe este documento.
 
 ## Herramientas
 
-- Comandos desde la raíz con `package.json` y pnpm.
-- Previstos: `pnpm dev`, `pnpm format`, `pnpm format:check`.
+- Comandos desde la raíz con `package.json` y pnpm, a través de Corepack: `corepack pnpm <comando>`.
+- Disponibles: `install`, `dev` (con la API local), `dev:mock` (datos simulados), `build`, `format`, `format:check`.
 - Prettier formatea lo que soporta, sin tocar C#. Los `.cs` usan solo CSharpier.
