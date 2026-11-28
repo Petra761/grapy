@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { CircleCheck, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,8 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatearKg, leerKg } from '@/shared/formato';
 import type { CampoIa, Catalogos, Opcion } from '@/shared/tipos';
-import { BORRADOR_VACIO, FILAS, siguientePendiente } from '../borrador';
-import type { Borrador } from '../types';
+import { avisoDePeso, BORRADOR_VACIO, FILAS, siguientePendiente, validar } from '../borrador';
+import type { Borrador, Errores } from '../types';
 import { FilaEntrega } from './FilaEntrega';
 
 const ETIQUETAS: Record<CampoIa, string> = {
@@ -24,34 +24,59 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
   const [borrador, setBorrador] = useState<Borrador>(BORRADOR_VACIO);
   const [revisadas, setRevisadas] = useState<ReadonlySet<CampoIa>>(new Set());
   const [activa, setActiva] = useState<CampoIa | null>(() => siguientePendiente(new Set()));
-  const [enfocar, setEnfocar] = useState(false);
+  const [pedidoFoco, setPedidoFoco] = useState(0);
+  const [errores, setErrores] = useState<Errores>({});
+  const [listo, setListo] = useState(false);
   const [conObservaciones, setConObservaciones] = useState(false);
   const guardar = useRef<HTMLButtonElement>(null);
 
   const nombre = (opciones: Opcion[], id: string) => opciones.find((o) => o.id === id)?.nombre;
+  const pedirFoco = () => setPedidoFoco((n) => n + 1);
 
   function cambiar(campo: keyof Borrador, valor: string) {
     setBorrador((b) => ({ ...b, [campo]: valor }));
+    // El error se quita al corregir; nada de lo escrito se borra
+    setErrores(({ [campo as CampoIa]: _, ...resto }) => resto);
+    setListo(false);
   }
 
   function abrir(campo: CampoIa) {
     setActiva(campo);
-    setEnfocar(true);
+    pedirFoco();
   }
 
   /** Pliega la fila y abre la siguiente que falta revisar. */
   function confirmar(campo: CampoIa) {
+    // El peso se revisa al darlo por listo, para avisar en el momento
+    const errorPeso = campo === 'pesoKg' ? validar(borrador).pesoKg : undefined;
+    if (errorPeso) {
+      setErrores((e) => ({ ...e, pesoKg: errorPeso }));
+      pedirFoco();
+      return;
+    }
     const nuevas = new Set(revisadas).add(campo);
     const siguiente = siguientePendiente(nuevas, campo);
     setRevisadas(nuevas);
     setActiva(siguiente);
-    setEnfocar(true);
+    pedirFoco();
+  }
+
+  /** Con errores abre la primera fila que falla y le da el foco. Sin errores, queda lista. */
+  function guardarEntrega() {
+    const encontrados = validar(borrador);
+    const primera = FILAS.find((campo) => encontrados[campo]);
+    setErrores(encontrados);
+    setListo(!primera);
+    if (primera) {
+      setActiva(primera);
+      pedirFoco();
+    }
   }
 
   // Sin filas pendientes, el foco pasa a la acción principal
   useEffect(() => {
-    if (enfocar && activa === null) guardar.current?.focus();
-  }, [activa, enfocar]);
+    if (pedidoFoco && activa === null) guardar.current?.focus();
+  }, [activa, pedidoFoco]);
 
   function elegir(campo: CampoIa, valor: string) {
     // Tocar otra vez la opción elegida la deja como está
@@ -79,13 +104,23 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
     }
   }
 
+  /** Une el control con su error o aviso, para lectores de pantalla. */
+  function accesibilidad(campo: CampoIa) {
+    const aviso = campo === 'pesoKg' && avisoDePeso(borrador.pesoKg);
+    return {
+      'aria-labelledby': `${campo}-etiqueta`,
+      'aria-invalid': errores[campo] ? true : undefined,
+      'aria-describedby': errores[campo] ? `${campo}-error` : aviso ? `${campo}-aviso` : undefined,
+    };
+  }
+
   function chips(campo: CampoIa, opciones: Opcion[]) {
     return (
       <ToggleGroup
         type="single"
         value={borrador[campo]}
         onValueChange={(valor) => elegir(campo, valor)}
-        aria-labelledby={`${campo}-etiqueta`}
+        {...accesibilidad(campo)}
       >
         {opciones.map((o) => (
           <ToggleGroupItem key={o.id} value={o.id}>
@@ -108,7 +143,7 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
           <Input
             value={borrador[campo]}
             onChange={(e) => cambiar(campo, e.target.value)}
-            aria-labelledby={`${campo}-etiqueta`}
+            {...accesibilidad(campo)}
             inputMode={esPeso ? 'decimal' : 'text'}
             autoComplete="off"
             enterKeyHint="next"
@@ -143,7 +178,7 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
             variant="segmento"
             value={borrador.zona}
             onValueChange={(valor) => elegir('zona', valor)}
-            aria-labelledby="zona-etiqueta"
+            {...accesibilidad('zona')}
             className="flex-nowrap"
           >
             {catalogos.zonas.map((z) => (
@@ -175,7 +210,9 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
             etiqueta={ETIQUETAS[campo]}
             valor={mostrado(campo)}
             abierta={activa === campo}
-            enfocar={enfocar}
+            pedidoFoco={pedidoFoco}
+            error={errores[campo]}
+            aviso={campo === 'pesoKg' ? avisoDePeso(borrador.pesoKg) : undefined}
             alAbrir={() => abrir(campo)}
           >
             {editor(campo)}
@@ -202,8 +239,17 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
       </section>
 
       {/* En celular queda fijo encima de la barra de navegación; en escritorio, en la columna derecha */}
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] -mx-4 bg-fondo/95 px-4 py-3 md:top-6 md:bottom-auto md:mx-0 md:rounded-panel md:bg-superficie md:p-4">
-        <Button ref={guardar} variant="confirmar" className="w-full">
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] -mx-4 bg-fondo px-4 py-3 md:top-6 md:bottom-auto md:mx-0 md:rounded-panel md:bg-superficie md:p-4">
+        {/* Temporal hasta el hito 5, que envía la entrega y muestra el lote con su QR */}
+        <p role="status" className="empty:hidden">
+          {listo && (
+            <span className="mb-2 flex items-center gap-2 font-semibold text-parra">
+              <CircleCheck className="size-5" aria-hidden="true" />
+              Lista para guardar.
+            </span>
+          )}
+        </p>
+        <Button ref={guardar} variant="confirmar" className="w-full" onClick={guardarEntrega}>
           Guardar entrega
         </Button>
       </div>
