@@ -114,10 +114,12 @@ Antes de instalar se muestra la lista exacta con versiones. Cualquier otra depen
 
 `frontend/` se **rehace desde cero**. La versión anterior sirve como referencia de comportamiento y de datos simulados; se puede copiar lo que siga cumpliendo este contrato. **No se borra hasta que esté en un commit** y el usuario lo autorice.
 
+> **Estado:** ya se rehízo. La versión anterior está en el commit `3d1349c` y, como copia local, en `frontend-prueba/` (excluida solo en `.git/info/exclude`, no se sube).
+
 Comportamiento que no se debe perder:
 
 - Datos simulados con `VITE_USE_MOCKS=true` (`dev:mock`) según el contrato de la API, con los ids semilla y guardados en el navegador.
-- Errores forzables en los mocks: la palabra "falla" en el asistente (503) y mover 13,13 kg (409).
+- Errores forzables en los mocks: la palabra "falla" en el asistente (503) o en las observaciones al guardar (500), y mover 13,13 kg (409).
 - Sin mocks, Vite envía `/api` a `http://localhost:5080`.
 - Pesos: "20.000" son veinte mil y "12,5" son doce y medio. Más de 20 000 kg avisa sin bloquear.
 - Si un valor de la IA no está en la lista, se muestra lo que entendió.
@@ -130,19 +132,19 @@ Comportamiento que no se debe perder:
 
 Cada fila cumple el ciclo de la sección 1. **Ninguna se salta ni se junta con otra.**
 
-| # | Hito | Se valida |
-|---|---|---|
-| 0 | Propuesta de `DESIGN.md`, icono y flujo de recepción, con bocetos. **Sin código** | El usuario la aprueba |
-| 1 | Base nueva: Tailwind, shadcn/ui, tema, fuente e icono | Compila y se ve el tema |
-| 2 | Navegación y estructura en celular y escritorio | Capturas en ambos tamaños |
-| 3 | Cliente HTTP, utilidades y mocks | Compila y los mocks responden según el contrato |
-| 4 | Recepción manual y revisión antes de guardar | Entrega completa, errores y corrección |
-| 5 | Guardado y lote con QR | Flujo manual hasta el QR |
-| 6 | Asistente de IA | Acierto, dudas, faltantes e IA caída |
-| 7 | Ficha del QR | De la ficha al detalle |
-| 8 | Traslados | Válido, exceso de saldo y 409 |
-| 9 | Lista y búsqueda | Con lotes, sin lotes y sin resultados |
-| 10 | Revisión final | Todo el flujo en ambos tamaños |
+| # | Hito | Se valida | Estado |
+|---|---|---|---|
+| 0 | Propuesta de `DESIGN.md`, icono y flujo de recepción, con bocetos. **Sin código** | El usuario la aprueba | Hecho |
+| 1 | Base nueva: Tailwind, shadcn/ui, tema, fuente e icono | Compila y se ve el tema | Hecho |
+| 2 | Navegación y estructura en celular y escritorio | Capturas en ambos tamaños | Hecho |
+| 3 | Cliente HTTP, utilidades y mocks | Compila y los mocks responden según el contrato | Hecho |
+| 4 | Recepción manual y revisión antes de guardar | Entrega completa, errores y corrección | Hecho (4a y 4b) |
+| 5 | Guardado y lote con QR | Flujo manual hasta el QR | Hecho |
+| 6 | Asistente de IA | Acierto, dudas, faltantes e IA caída | Hecho con mocks; falta Groq real |
+| 7 | Ficha del QR | De la ficha al detalle | Hecho |
+| 8 | Traslados | Válido, exceso de saldo y 409 | **Pendiente** (propuesta en la sección 9) |
+| 9 | Lista y búsqueda | Con lotes, sin lotes y sin resultados | **Pendiente** |
+| 10 | Revisión final | Todo el flujo en ambos tamaños | **Pendiente**, incluye integrar con la API real |
 
 Si falta tiempo, se recorta en este orden: buscador, pulido visual, lista y traslados. Lo recortado no deja botones ni enlaces rotos.
 
@@ -160,16 +162,66 @@ Las capturas no reemplazan una prueba con usuarios reales: no se afirma que es "
 
 Login, edición o anulación, alta de productores, audio propio, PDF, modo sin conexión, tema oscuro, `backend/`, `Dockerfile` y despliegue.
 
-## 9. Texto de arranque para la nueva sesión
+## 9. Estado actual (hitos 0 a 7)
+
+El diseño vigente está en [DESIGN.md](../../DESIGN.md) (paleta "Pruina", Archivo, etiqueta con talón, recepción en dos momentos). Los commits los hace **solo Herberth**: al cerrar cada hito o parte, detente y avísale.
+
+### Qué existe
+
+| Dónde | Qué hay |
+|---|---|
+| `app/` | `global.css` (tema de Tailwind, único CSS), `Rutas.tsx`, `Layout.tsx` (barra abajo en celular, arriba desde 768 px; `/origen/:id` va fuera del marco) |
+| `components/` | `Logo` (isotipo), `Etiqueta` (código, variedad, productor, viñedo, kg y talón opcionales), `EstadoDeCarga` |
+| `components/ui/` | shadcn adaptados: `button` (variantes principal, confirmar, secundario, enlace; prop `ocupado`), `toggle`, `toggle-group` (chips y segmentado, con check), `input`, `textarea`, `label` |
+| `shared/` | `http.ts` (`obtener`, `publicar`, `mensajeDeError`), `formato.ts` (`leerKg`, `formatearKg`, `formatearFecha`, `normalizar`, `KG_ALTO`), `useCarga.ts`, `tipos.ts` (contrato de la API), `utils.ts` (`cn`), `mocks/` |
+| `features/recepcion` | Momento 1 (`AsistenteIa`), momento 2 (`RevisionEntrega` con `FilaEntrega`), `borrador.ts` (`validar`, `aEntrega`, `aplicarPropuesta`, `siguientePendiente`), API de catálogos, crear lote e interpretar |
+| `features/lotes` | `DetallePage` (etiqueta con QR, datos, descargar PNG), `FichaOrigenPage`, `ListaPage` (vacía), `QrLote`, `Recorrido`, API de detalle y ficha |
+
+### Hito 8: traslados (propuesta lista, sin aprobar)
+
+- En `DetallePage`: saldos como barras proporcionales al total, con nombre y kg en texto, y "Mover" en cada una. Debajo, `Recorrido` con kg por paso. Tras mover: "Traslado guardado" y saldos al día (`reemplazar` de `useCarga`).
+- Panel "Mover": `components/ui/sheet.tsx` de shadcn (Dialog de `radix-ui`, ya instalado), hoja inferior en celular y lateral desde 768 px, sin animaciones de `tw-animate-css`. Origen fijo con su saldo, destino en chips (sin el origen), kg con `inputmode="decimal"` y atajo "Todo", vista previa `Tanque 2: 550 → 250 kg` y `Tanque 3: 300 → 600 kg`, error en línea si supera el saldo (no se envía), "Confirmar traslado" ocupado al enviar.
+- 409: mostrar el mensaje y recargar el lote; el mensaje se quita al cambiar kg o destino.
+- Archivos: `features/lotes/api/lotes.ts` (`moverUva`), `components/Saldos.tsx`, `components/PanelMover.tsx`.
+- **Pendiente de OK (compartido):** mover `obtenerCatalogos` de `features/recepcion/api` a `shared/catalogos.ts`, porque el panel necesita los destinos y una feature no importa de otra.
+- Validar: traslado válido, mover todo (el origen desaparece), exceso bloqueado, 13,13 kg (409), teclado y Esc.
+
+### Hito 9: lista y búsqueda
+
+- `ListaPage`: `GET /api/lotes`; tarjetas en celular y tabla desde escritorio (código condensado, variedad, productor, kg, fecha); cada lote abre `/lotes/{id}`.
+- Buscador por código, productor o variedad con `normalizar` (sin tildes ni mayúsculas), filtrado en el navegador.
+- Estados: carga, error con "Reintentar", vacío "Todavía no hay lotes. Recibe la primera entrega." (con enlace a Recibir) y "sin resultados" con cómo limpiar la búsqueda.
+
+### Hito 10: revisión final e integración con la API real
+
+- Levantar la base y la API según [base-de-datos.md](base-de-datos.md) (Docker, `.env` con `Groq__ApiKey`) y abrir el frontend con `corepack pnpm dev` (proxy a `http://localhost:5080`).
+- Recorrer todo el flujo en 375 px y 1280 px: frase → revisar → guardar → QR → ficha → mover → lista.
+- IA real (`POST /api/ia/interpretar`, revisado contra el backend): `confianza` puede ser `null`; con menos de 3 caracteres responde 400 (el frontend ya lo evita); 503 si Groq falla o falta configuración; tarda hasta 30 s. Un `registroIaId` ya usado da 409 al guardar.
+- **Escanear el QR desde un celular:** el QR usa `window.location.origin`. Si la app se abre en `localhost`, el QR apunta a `localhost` y el celular no lo abre. Para probar, abrir la app por la IP de la red local (Vite con `--host`) o en el despliegue.
+- Propuesta pendiente: sin API, el proxy de Vite responde 500 vacío y el error dice "El servidor no respondió como se esperaba."; sería más útil "No hay conexión con el servidor…" (cambio en `shared/http.ts`). No está aprobada.
+
+### Avisos para quien siga
+
+- **Después de cambiar de rama, reinicia `dev:mock`.** Vite se reinicia solo al ver los archivos de otra rama y no recupera el alias `@/` al volver: todas las páginas dan 500 "Failed to resolve import".
+- `pnpm dlx shadcn add` falla en esta PC (busca `pnpm` en el PATH). Se usa `corepack pnpm dlx shadcn@4.23.1 view <componente>`, se copia el código a `components/ui/` y se adapta a la marca.
+- `.claude/launch.json` tiene `frontend-mock` (puerto 5173, mocks) y `frontend-api` (puerto 5174, sin mocks) para el panel del navegador.
+- Tamaños de texto propios (`text-codigo`, `text-titulo`, `text-fila`, `text-ayuda`) están registrados en `shared/utils.ts` para que `cn` no los confunda con colores. Si se agrega otro, regístralo ahí.
+- `qrcode.react` fija el tamaño con estilo en línea: se ajusta con `style`, no con clases.
+- Con `asChild`, el `Button` pasa un único hijo (requisito de `Slot`).
+- `pnpm-workspace.yaml` tiene `minimumReleaseAgeExclude: lucide-react@1.83.0`, agregado por pnpm porque esa versión era muy reciente.
+
+## 10. Texto de arranque para la nueva sesión
 
 ```text
-Vas a rehacer el frontend de grapy. Antes de nada lee AGENTS.md y
-docs/arquitectura/contrato-frontend.md, y cúmplelos.
+Vas a terminar el frontend de grapy. Antes de nada lee AGENTS.md,
+DESIGN.md y docs/arquitectura/contrato-frontend.md (en especial la
+sección 9, con el estado y lo que falta), y cúmplelos.
 
-Regla clave: no trabajes de corrido. Un hito por vez: lo implementas, lo
-validas, me lo muestras y te detienes. No pases al siguiente hasta que yo
-lo apruebe y esté en un commit.
+Regla clave: no trabajes de corrido. Un hito por vez: me lo propones, lo
+implementas cuando diga que sí, lo validas, me lo muestras y te detienes.
+Los commits los hago yo: avísame al terminar cada hito y espera.
 
-Empieza solo por el hito 0: propón el diseño, el icono y el flujo de
-recepción para que sea lo más fácil de usar posible. No escribas código.
+Empieza por el hito 8 (traslados): muéstrame la propuesta de la sección 9
+y pregúntame por el cambio compartido de obtenerCatalogos antes de
+programar.
 ```
