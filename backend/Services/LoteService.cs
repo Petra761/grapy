@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Grapy.Api.Dtos;
 using Grapy.Api.Models;
@@ -69,6 +70,73 @@ public class LoteService(ILoteRepository repositorio) : ILoteService
         );
 
         return await ObtenerAsync(id, cancellationToken);
+    }
+
+    public async Task<LoteDetalleDto> RegistrarMovimientoAsync(
+        Guid loteId,
+        CrearMovimientoDto datos,
+        CancellationToken cancellationToken
+    )
+    {
+        // [Required] en el DTO garantiza que estos campos llegan con valor.
+        var origenId = datos.OrigenId!.Value;
+        var destinoId = datos.DestinoId!.Value;
+        var kg = ValidarKg(datos.Kg!.Value, "La cantidad");
+
+        if (origenId == destinoId)
+        {
+            throw ReglaDeNegocioException.DatosNoValidos(
+                "El origen y el destino deben ser distintos."
+            );
+        }
+
+        if (!await repositorio.ExisteDestinoAsync(origenId, cancellationToken))
+        {
+            throw ReglaDeNegocioException.DatosNoValidos("El origen no existe.");
+        }
+
+        if (!await repositorio.ExisteDestinoAsync(destinoId, cancellationToken))
+        {
+            throw ReglaDeNegocioException.DatosNoValidos("El destino no existe.");
+        }
+
+        await repositorio.EnTransaccionAsync(
+            async () =>
+            {
+                // Bloquear el lote serializa los traslados: el saldo no puede quedar negativo.
+                if (!await repositorio.BloquearLoteAsync(loteId, cancellationToken))
+                {
+                    throw ReglaDeNegocioException.NoEncontrado("No existe el lote.");
+                }
+
+                var saldo = await repositorio.SaldoEnDestinoAsync(
+                    loteId,
+                    origenId,
+                    cancellationToken
+                );
+                if (kg > saldo)
+                {
+                    throw ReglaDeNegocioException.Conflicto(
+                        $"El lote solo tiene {saldo.ToString("0.##", CultureInfo.InvariantCulture)} kg en el origen."
+                    );
+                }
+
+                repositorio.Agregar(
+                    new Movimiento
+                    {
+                        LoteId = loteId,
+                        OrigenId = origenId,
+                        DestinoId = destinoId,
+                        Kg = kg,
+                    }
+                );
+                await repositorio.GuardarCambiosAsync(cancellationToken);
+                return true;
+            },
+            cancellationToken
+        );
+
+        return await ObtenerAsync(loteId, cancellationToken);
     }
 
     public async Task<IReadOnlyList<LoteResumenDto>> ListarAsync(

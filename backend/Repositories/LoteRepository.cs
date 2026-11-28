@@ -34,7 +34,34 @@ public class LoteRepository(GrapyDbContext db) : ILoteRepository
             .IaRegistros.FromSql($"SELECT * FROM ia_registros WHERE id = {id} FOR UPDATE")
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<bool> BloquearLoteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        // ToList para que el FOR UPDATE se ejecute tal cual, sin envolverlo en otra consulta.
+        var lotes = await db
+            .Lotes.FromSql($"SELECT * FROM lotes WHERE id = {id} FOR UPDATE")
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+        return lotes.Count > 0;
+    }
+
+    public async Task<decimal> SaldoEnDestinoAsync(
+        Guid loteId,
+        Guid destinoId,
+        CancellationToken cancellationToken
+    )
+    {
+        var entradas = await db
+            .Movimientos.Where(m => m.LoteId == loteId && m.DestinoId == destinoId)
+            .SumAsync(m => m.Kg, cancellationToken);
+        var salidas = await db
+            .Movimientos.Where(m => m.LoteId == loteId && m.OrigenId == destinoId)
+            .SumAsync(m => m.Kg, cancellationToken);
+        return entradas - salidas;
+    }
+
     public void Agregar(Lote lote) => db.Lotes.Add(lote);
+
+    public void Agregar(Movimiento movimiento) => db.Movimientos.Add(movimiento);
 
     public Task GuardarCambiosAsync(CancellationToken cancellationToken) =>
         db.SaveChangesAsync(cancellationToken);

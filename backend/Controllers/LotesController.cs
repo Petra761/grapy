@@ -34,4 +34,19 @@ public class LotesController(ILoteService servicio) : ControllerBase
         var lote = await servicio.CrearAsync(datos, cancellationToken);
         return CreatedAtAction(nameof(Obtener), new { id = lote.Id }, lote);
     }
+
+    [HttpPost("{id:guid}/movimientos")]
+    [ProducesResponseType<LoteDetalleDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<LoteDetalleDto>> RegistrarMovimiento(
+        Guid id,
+        CrearMovimientoDto datos,
+        CancellationToken cancellationToken
+    )
+    {
+        var lote = await servicio.RegistrarMovimientoAsync(id, datos, cancellationToken);
+        return CreatedAtAction(nameof(Obtener), new { id }, lote);
+    }
 }
