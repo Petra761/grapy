@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: grapy
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el archivo .env}
     ports:
-      - "5432:5432"
+      - "5433:5433"
     volumes:
       # Desde PostgreSQL 18 el volumen se monta en /var/lib/postgresql
       - grapy-db:/var/lib/postgresql

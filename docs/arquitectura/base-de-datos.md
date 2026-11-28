@@ -262,7 +262,7 @@ Escribe una clave en `POSTGRES_PASSWORD` dentro de `.env` y levanta la base:
 docker compose up -d
 ```
 
-.NET no lee `.env`: antes de ejecutar la API, define `ConnectionStrings__Default` como variable de entorno, con el formato que indica `.env.example`.
+Completa también `ConnectionStrings__Default` en `.env`, con el formato que indica `.env.example`. La API lee ese archivo al arrancar; una variable definida en la terminal tiene prioridad.
 
 ```powershell
 dotnet tool restore
