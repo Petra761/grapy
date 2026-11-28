@@ -22,6 +22,7 @@ builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<ILoteRepository, LoteRepository>();
 builder.Services.AddScoped<ILoteService, LoteService>();
+builder.Services.AddScoped<IIaRegistroRepository, IaRegistroRepository>();
 
 builder
     .Services.AddControllers(ManejadorDeErrores.ConfigurarMensajes)
@@ -34,7 +35,9 @@ builder.Services.AddProblemDetails(options =>
 builder.Services.AddExceptionHandler<ManejadorDeErrores>();
 builder.Services.AddOpenApi();
 
-builder.Services.AddHttpClient<IInterpretacionIaService, InterpretacionIaService>();
+builder.Services.AddHttpClient<IInterpretacionIaService, InterpretacionIaService>(cliente =>
+    cliente.Timeout = TimeSpan.FromSeconds(30)
+);
 
 var app = builder.Build();
 

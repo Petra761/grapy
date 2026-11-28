@@ -39,19 +39,24 @@ public static class InterpretacionPrompt
             8. El peso debe ser numérico y estar expresado en kilogramos.
             9. Convierte toneladas a kilogramos cuando corresponda.
             10. Si existe una interpretación ambigua, descríbela
-                en el arreglo ambiguedades.
+                en el arreglo ambiguedades, con una frase corta en español.
             11. Conserva los nombres propios tal como aparecen.
             12. No agregues explicaciones fuera del JSON.
+            13. Cada campo es un objeto con "valor" y "confianza".
+                "confianza" es un número entre 0 y 1 que indica
+                qué tan seguro estás de ese valor.
+            14. Si un campo no aparece, usa "valor": null y "confianza": null.
 
             FORMATO DE RESPUESTA:
 
             {
-              "productor": null,
-              "vinedo": null,
-              "zona": null,
-              "variedad": null,
-              "pesoKg": null,
-              "destino": null
+              "productor": { "valor": null, "confianza": null },
+              "vinedo": { "valor": null, "confianza": null },
+              "zona": { "valor": null, "confianza": null },
+              "variedad": { "valor": null, "confianza": null },
+              "pesoKg": { "valor": null, "confianza": null },
+              "destino": { "valor": null, "confianza": null },
+              "ambiguedades": []
             }
 
             TEXTO DEL USUARIO:
