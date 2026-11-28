@@ -6,6 +6,12 @@
       "runtimeExecutable": "corepack",
       "runtimeArgs": ["pnpm", "dev:mock", "--port", "5173", "--strictPort"],
       "port": 5173
+    },
+    {
+      "name": "frontend-api",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "dev", "--port", "5174", "--strictPort"],
+      "port": 5174
     }
   ]
 }
