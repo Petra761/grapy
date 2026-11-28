@@ -1,5 +1,6 @@
 // Servidor simulado según el contrato de docs/arquitectura/base-de-datos.md
-// Para forzar errores: escribe "falla" en el asistente (503) o mueve 13,13 kg (409).
+// Para forzar errores: escribe "falla" en el asistente (503) o en las observaciones al guardar (500),
+// o mueve 13,13 kg (409).
 import type { LoteDetalle, Movimiento, Saldo } from '../tipos';
 import { catalogos, nuevoId } from './datos';
 import { interpretarSimulado } from './interpretar';
@@ -56,6 +57,9 @@ const responder = (estado: number, cuerpo: unknown) =>
 const problema = (estado: number, detail: string) => responder(estado, { status: estado, detail });
 
 function crearLote(lotes: Lote[], cuerpo: Record<string, unknown>): Response {
+  if (/falla/i.test(String(cuerpo.observaciones ?? ''))) {
+    return problema(500, 'El servidor tuvo un problema al guardar.');
+  }
   const productor = nombreDe(catalogos.productores, cuerpo.productorId);
   const variedad = nombreDe(catalogos.variedades, cuerpo.variedadId);
   const destino = nombreDe(catalogos.destinos, cuerpo.destinoId);

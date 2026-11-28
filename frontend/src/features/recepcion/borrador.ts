@@ -1,5 +1,5 @@
 import { formatearKg, KG_ALTO, leerKg } from '@/shared/formato';
-import type { CampoIa } from '@/shared/tipos';
+import type { CampoIa, NuevaEntrega } from '@/shared/tipos';
 import type { Borrador, Errores } from './types';
 
 /** Las seis filas de la entrega, en el orden en que se dicen. */
@@ -34,6 +34,20 @@ export function avisoDePeso(texto: string): string | undefined {
   return kg !== null && kg > KG_ALTO
     ? `Más de ${formatearKg(KG_ALTO)} es poco común. Revisa que el peso esté bien.`
     : undefined;
+}
+
+/** Lo que se envía a la API. Llamar solo después de `validar` sin errores. */
+export function aEntrega(b: Borrador, registroIaId: string | null): NuevaEntrega {
+  return {
+    productorId: b.productor,
+    variedadId: b.variedad,
+    zona: b.zona,
+    vinedo: b.vinedo.trim() || null,
+    pesoKg: leerKg(b.pesoKg) ?? 0,
+    destinoId: b.destino,
+    observaciones: b.observaciones.trim() || null,
+    registroIaId,
+  };
 }
 
 /** La primera fila que falta revisar, después de `desde`, o null si no queda ninguna. */

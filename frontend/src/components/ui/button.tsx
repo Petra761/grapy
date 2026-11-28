@@ -54,8 +54,15 @@ function Button({
       aria-busy={ocupado || undefined}
       {...props}
     >
-      {ocupado && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-      {children}
+      {/* Con asChild, Slot necesita un único hijo */}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {ocupado && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+          {children}
+        </>
+      )}
     </Comp>
   );
 }

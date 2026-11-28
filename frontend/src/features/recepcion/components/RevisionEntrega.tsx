@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CircleCheck, Plus } from 'lucide-react';
+import { CircleAlert, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { Etiqueta } from '@/components/Etiqueta';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatearKg, leerKg } from '@/shared/formato';
+import { mensajeDeError } from '@/shared/http';
 import type { CampoIa, Catalogos, Opcion } from '@/shared/tipos';
-import { avisoDePeso, BORRADOR_VACIO, FILAS, siguientePendiente, validar } from '../borrador';
+import { crearLote } from '../api/recepcion';
+import {
+  aEntrega,
+  avisoDePeso,
+  BORRADOR_VACIO,
+  FILAS,
+  siguientePendiente,
+  validar,
+} from '../borrador';
 import type { Borrador, Errores } from '../types';
 import { FilaEntrega } from './FilaEntrega';
 
@@ -26,7 +37,9 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
   const [activa, setActiva] = useState<CampoIa | null>(() => siguientePendiente(new Set()));
   const [pedidoFoco, setPedidoFoco] = useState(0);
   const [errores, setErrores] = useState<Errores>({});
-  const [listo, setListo] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardado, setErrorGuardado] = useState<string>();
+  const navegar = useNavigate();
   const [conObservaciones, setConObservaciones] = useState(false);
   const guardar = useRef<HTMLButtonElement>(null);
 
@@ -37,7 +50,6 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
     setBorrador((b) => ({ ...b, [campo]: valor }));
     // El error se quita al corregir; nada de lo escrito se borra
     setErrores(({ [campo as CampoIa]: _, ...resto }) => resto);
-    setListo(false);
   }
 
   function abrir(campo: CampoIa) {
@@ -61,15 +73,25 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
     pedirFoco();
   }
 
-  /** Con errores abre la primera fila que falla y le da el foco. Sin errores, queda lista. */
-  function guardarEntrega() {
+  /** Con errores abre la primera fila que falla. Sin errores, envía y abre el lote con su QR. */
+  async function guardarEntrega() {
     const encontrados = validar(borrador);
     const primera = FILAS.find((campo) => encontrados[campo]);
     setErrores(encontrados);
-    setListo(!primera);
+    setErrorGuardado(undefined);
     if (primera) {
       setActiva(primera);
       pedirFoco();
+      return;
+    }
+    setGuardando(true);
+    try {
+      const lote = await crearLote(aEntrega(borrador, null));
+      navegar(`/lotes/${lote.id}`, { state: { recienGuardado: true } });
+    } catch (e) {
+      // Los datos se quedan como estaban para intentar de nuevo
+      setErrorGuardado(mensajeDeError(e));
+      setGuardando(false);
     }
   }
 
@@ -240,16 +262,33 @@ export function RevisionEntrega({ catalogos }: { catalogos: Catalogos }) {
 
       {/* En celular queda fijo encima de la barra de navegación; en escritorio, en la columna derecha */}
       <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] -mx-4 bg-fondo px-4 py-3 md:top-6 md:bottom-auto md:mx-0 md:rounded-panel md:bg-superficie md:p-4">
-        {/* Temporal hasta el hito 5, que envía la entrega y muestra el lote con su QR */}
-        <p role="status" className="empty:hidden">
-          {listo && (
-            <span className="mb-2 flex items-center gap-2 font-semibold text-parra">
-              <CircleCheck className="size-5" aria-hidden="true" />
-              Lista para guardar.
-            </span>
+        <Etiqueta
+          className="mb-4 hidden md:block"
+          variedad={mostrado('variedad') ?? undefined}
+          productor={mostrado('productor') ?? undefined}
+          vinedo={borrador.vinedo.trim() || null}
+          kg={leerKg(borrador.pesoKg)}
+        />
+        <div role="alert" className="empty:hidden">
+          {errorGuardado && (
+            <div className="mb-3 flex items-start gap-2 rounded-control border-2 border-error bg-superficie p-3">
+              <CircleAlert className="mt-0.5 size-5 shrink-0 text-error" aria-hidden="true" />
+              <p>
+                <span className="font-semibold text-error">
+                  No se pudo guardar. Tus datos siguen aquí: intenta de nuevo.
+                </span>{' '}
+                <span className="text-tinta-suave">{errorGuardado}</span>
+              </p>
+            </div>
           )}
-        </p>
-        <Button ref={guardar} variant="confirmar" className="w-full" onClick={guardarEntrega}>
+        </div>
+        <Button
+          ref={guardar}
+          variant="confirmar"
+          className="w-full"
+          onClick={guardarEntrega}
+          ocupado={guardando}
+        >
           Guardar entrega
         </Button>
       </div>
