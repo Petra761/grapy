@@ -76,7 +76,8 @@ export type CampoIa = 'productor' | 'vinedo' | 'zona' | 'variedad' | 'pesoKg' | 
 export interface CampoPropuesto {
   valor: string | number | null;
   id: string | null;
-  confianza: number;
+  /** La declara el modelo y no está calibrada; puede no venir. */
+  confianza: number | null;
   porVerificar: boolean;
 }
 

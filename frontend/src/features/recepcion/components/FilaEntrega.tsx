@@ -14,6 +14,10 @@ interface Props {
   error?: string;
   /** Aviso que no bloquea. */
   aviso?: string;
+  /** Dato dudoso de la IA: se destaca sin trabar. */
+  porVerificar?: boolean;
+  /** Lo que entendió la IA si no está en la lista. */
+  sugerencia?: string;
   alAbrir: () => void;
   /** El editor de la fila abierta. */
   children: ReactNode;
@@ -21,7 +25,9 @@ interface Props {
 
 /** Una fila de la entrega: plegada (dato y "Cambiar") o abierta para elegir o escribir. */
 export function FilaEntrega(props: Props) {
-  const { id, etiqueta, valor, abierta, pedidoFoco, error, aviso, alAbrir, children } = props;
+  const { id, etiqueta, valor, abierta, pedidoFoco, error, aviso, porVerificar, sugerencia } =
+    props;
+  const { alAbrir, children } = props;
   const contenedor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,13 +43,24 @@ export function FilaEntrega(props: Props) {
     <div
       className={cn(
         'border-b border-borde/40 py-3 last:border-b-0',
+        porVerificar &&
+          !error &&
+          '-mx-4 my-1 rounded-control border-2 border-dashed border-carton-borde bg-carton-tenue px-3 last:border-b-2',
         error && '-mx-4 border-l-4 border-l-error pr-4 pl-3',
       )}
     >
       <div className="flex min-h-12 items-center justify-between gap-3">
         <div className="min-w-0">
-          <p id={`${id}-etiqueta`} className="text-ayuda text-tinta-suave">
-            {etiqueta}
+          <p className="flex flex-wrap items-center gap-2">
+            <span id={`${id}-etiqueta`} className="text-ayuda text-tinta-suave">
+              {etiqueta}
+            </span>
+            {porVerificar && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-carton px-2 py-0.5 text-ayuda font-semibold text-tinta">
+                <CircleAlert className="size-4" aria-hidden="true" />
+                Por verificar
+              </span>
+            )}
           </p>
           {!abierta && (
             <p className="truncate text-fila font-semibold">
@@ -61,6 +78,12 @@ export function FilaEntrega(props: Props) {
           </Button>
         )}
       </div>
+      {sugerencia && (
+        <p id={`${id}-sugerencia`} className="mt-1 text-tinta">
+          La IA entendió: <strong className="font-semibold">{sugerencia}</strong>. No está en la
+          lista: elige una opción.
+        </p>
+      )}
       {abierta && (
         <div ref={contenedor} className="mt-2">
           {children}
