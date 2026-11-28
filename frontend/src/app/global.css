@@ -1,0 +1,64 @@
+/* Único CSS global. Los valores salen de DESIGN.md: si cambia uno, se cambia en los dos lados. */
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* Solo la paleta de la marca: sin los colores por defecto de Tailwind */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-fondo: #efeef3;
+  --color-superficie: #ffffff;
+  --color-tinta: #1e1424;
+  --color-tinta-suave: #5d5366;
+  --color-borde: #7e7588;
+  --color-tannat: #4e1f4f;
+  --color-tannat-tenue: #ebe1ec;
+  --color-parra: #2f6b3a;
+  --color-carton: #f2c14e;
+  --color-carton-tenue: #fff4d1;
+  --color-carton-borde: #7a4f00;
+  --color-error: #b3261e;
+
+  --font-sans: 'Archivo', system-ui, sans-serif;
+
+  --text-codigo: clamp(2.5rem, 13vw, 4rem);
+  --text-codigo--line-height: 1;
+  --text-titulo: 1.75rem;
+  --text-titulo--line-height: 1.2;
+  --text-fila: 1.125rem;
+  --text-fila--line-height: 1.35;
+  --text-ayuda: 0.875rem;
+  --text-ayuda--line-height: 1.4;
+
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-etiqueta: 4px;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo font-sans text-tinta antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-tannat);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

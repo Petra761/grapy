@@ -1,11 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Rutas } from './app/Rutas';
-import './app/estilos/globales.css';
-import './components/Boton.css';
+import { MuestraTema } from './app/MuestraTema';
+import './app/global.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Rutas />
+    <MuestraTema />
   </StrictMode>,
 );

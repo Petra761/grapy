@@ -1,9 +1,0 @@
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  color: var(--color-principal);
-  font-size: 1.5rem;
-  font-stretch: 110%;
-  font-weight: 800;
-}
