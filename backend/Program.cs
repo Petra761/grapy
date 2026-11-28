@@ -1,4 +1,7 @@
+using Grapy.Api.Controllers;
 using Grapy.Api.Data;
+using Grapy.Api.Repositories;
+using Grapy.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,8 +14,18 @@ var cadenaConexion = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<GrapyDbContext>(options =>
     options.UseNpgsql(cadenaConexion).UseSnakeCaseNamingConvention()
 );
-builder.Services.AddControllers();
-builder.Services.AddProblemDetails();
+builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
+builder.Services.AddScoped<ICatalogoService, CatalogoService>();
+
+builder
+    .Services.AddControllers(ManejadorDeErrores.ConfigurarMensajes)
+    .ConfigureApiBehaviorOptions(options =>
+        options.InvalidModelStateResponseFactory = ManejadorDeErrores.CrearRespuestaDeValidacion
+    );
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = ManejadorDeErrores.TraducirTitulo
+);
+builder.Services.AddExceptionHandler<ManejadorDeErrores>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
