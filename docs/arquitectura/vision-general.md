@@ -14,6 +14,8 @@ Monorepo con React, .NET 10 y PostgreSQL. Aquí se define dónde va cada cosa. E
 ├── .config/               herramientas de .NET (CSharpier)
 ├── AGENTS.md              reglas del equipo
 ├── CLAUDE.md              reglas propias de Claude Code
+├── Dockerfile             imagen para Render (ver arquitectura/despliegue-render.md)
+├── docker-compose.yml     PostgreSQL local
 ├── README.md
 └── package.json           comandos de la raíz
 ```
@@ -84,7 +86,7 @@ docs/
     └── base-de-datos.dbml
 ```
 
-Por ahora existen este documento, `arquitectura/base-de-datos.md` y `diagramas/base-de-datos.dbml`.
+Por ahora existen este documento, `arquitectura/base-de-datos.md`, `arquitectura/despliegue-render.md` y `diagramas/base-de-datos.dbml`.
 
 - Diagrama del README: **Mermaid**, obligatorio.
 - Diagramas complejos: **PlantUML** (`.puml`).

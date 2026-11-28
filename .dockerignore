@@ -1,0 +1,12 @@
+# Solo entra al contexto lo que necesita el Dockerfile.
+**/bin/
+**/obj/
+**/node_modules/
+.git
+.claude
+.agents
+docs
+.env
+.env.*
+Dockerfile
+.dockerignore
