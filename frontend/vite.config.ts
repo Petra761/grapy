@@ -9,7 +9,7 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
-    // Sin mocks, las llamadas van a la API local (ver backend/Properties/launchSettings.json)
+    // Las llamadas van a la API local (ver backend/Properties/launchSettings.json)
     proxy: { '/api': 'http://localhost:5080' },
   },
 });

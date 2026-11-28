@@ -100,5 +100,5 @@ De esta lista, por ahora existen este documento, `arquitectura/contrato-frontend
 ## Herramientas
 
 - Comandos desde la raíz con `package.json` y pnpm, a través de Corepack: `corepack pnpm <comando>`.
-- Disponibles: `install`, `dev` (con la API local), `dev:mock` (datos simulados), `build`, `format`, `format:check`.
+- Disponibles: `install`, `dev` (con la API local), `build`, `format`, `format:check`.
 - Prettier formatea lo que soporta, sin tocar C#. Los `.cs` usan solo CSharpier.

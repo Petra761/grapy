@@ -4,7 +4,6 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "corepack pnpm --filter grapy-frontend dev",
-    "dev:mock": "corepack pnpm --filter grapy-frontend dev:mock",
     "build": "corepack pnpm --filter grapy-frontend build",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

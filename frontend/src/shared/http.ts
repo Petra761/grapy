@@ -1,5 +1,3 @@
-const USAR_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
-
 export class ErrorApi extends Error {
   constructor(
     mensaje: string,
@@ -12,10 +10,6 @@ export class ErrorApi extends Error {
 const SIN_CONEXION = 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.';
 
 async function enviar(ruta: string, opciones?: RequestInit): Promise<Response> {
-  if (USAR_MOCKS) {
-    const { fetchSimulado } = await import('./mocks/servidor');
-    return fetchSimulado(ruta, opciones);
-  }
   try {
     return await fetch(ruta, opciones);
   } catch {

@@ -90,7 +90,7 @@ frontend/src/
 ├── features/<feature>/   components, hooks, api, pages, types.ts, index.ts
 ├── components/           componentes reutilizables propios
 │   └── ui/               componentes de shadcn/ui
-├── shared/               cliente HTTP, utilidades (también las de shadcn) y mocks
+├── shared/               cliente HTTP y utilidades (también las de shadcn)
 └── app/                  rutas, layout y el CSS global
 ```
 
@@ -118,9 +118,7 @@ Antes de instalar se muestra la lista exacta con versiones. Cualquier otra depen
 
 Comportamiento que no se debe perder:
 
-- Datos simulados con `VITE_USE_MOCKS=true` (`dev:mock`) según el contrato de la API, con los ids semilla y guardados en el navegador.
-- Errores forzables en los mocks: la palabra "falla" en el asistente (503) o en las observaciones al guardar (500), y mover 13,13 kg (409).
-- Sin mocks, Vite envía `/api` a `http://localhost:5080`.
+- Vite envía `/api` a `http://localhost:5080`. Los datos simulados (`dev:mock`) se quitaron el 2026-11-28 para trabajar solo con la API real; siguen en el historial de Git (commit `be8709d`).
 - Pesos: "20.000" son veinte mil y "12,5" son doce y medio. Más de 20 000 kg avisa sin bloquear.
 - Si un valor de la IA no está en la lista, se muestra lo que entendió.
 - Las preguntas por datos faltantes y las ambigüedades se muestran a la persona.
@@ -137,7 +135,7 @@ Cada fila cumple el ciclo de la sección 1. **Ninguna se salta ni se junta con o
 | 0 | Propuesta de `DESIGN.md`, icono y flujo de recepción, con bocetos. **Sin código** | El usuario la aprueba | Hecho |
 | 1 | Base nueva: Tailwind, shadcn/ui, tema, fuente e icono | Compila y se ve el tema | Hecho |
 | 2 | Navegación y estructura en celular y escritorio | Capturas en ambos tamaños | Hecho |
-| 3 | Cliente HTTP, utilidades y mocks | Compila y los mocks responden según el contrato | Hecho |
+| 3 | Cliente HTTP, utilidades y mocks | Compila y los mocks responden según el contrato | Hecho (los mocks se quitaron después) |
 | 4 | Recepción manual y revisión antes de guardar | Entrega completa, errores y corrección | Hecho (4a y 4b) |
 | 5 | Guardado y lote con QR | Flujo manual hasta el QR | Hecho |
 | 6 | Asistente de IA | Acierto, dudas, faltantes e IA caída | Hecho con mocks; falta Groq real |
@@ -173,7 +171,7 @@ El diseño vigente está en [DESIGN.md](../../DESIGN.md) (paleta "Pruina", Archi
 | `app/` | `global.css` (tema de Tailwind, único CSS), `Rutas.tsx`, `Layout.tsx` (barra abajo en celular, arriba desde 768 px; `/origen/:id` va fuera del marco) |
 | `components/` | `Logo` (isotipo), `Etiqueta` (código, variedad, productor, viñedo, kg y talón opcionales), `EstadoDeCarga` |
 | `components/ui/` | shadcn adaptados: `button` (variantes principal, confirmar, secundario, enlace; prop `ocupado`), `toggle`, `toggle-group` (chips y segmentado, con check), `input`, `textarea`, `label` |
-| `shared/` | `http.ts` (`obtener`, `publicar`, `mensajeDeError`), `formato.ts` (`leerKg`, `formatearKg`, `formatearFecha`, `normalizar`, `KG_ALTO`), `useCarga.ts`, `tipos.ts` (contrato de la API), `utils.ts` (`cn`), `mocks/` |
+| `shared/` | `http.ts` (`obtener`, `publicar`, `mensajeDeError`), `formato.ts` (`leerKg`, `formatearKg`, `formatearFecha`, `normalizar`, `KG_ALTO`), `useCarga.ts`, `tipos.ts` (contrato de la API), `utils.ts` (`cn`) |
 | `features/recepcion` | Momento 1 (`AsistenteIa`), momento 2 (`RevisionEntrega` con `FilaEntrega`), `borrador.ts` (`validar`, `aEntrega`, `aplicarPropuesta`, `siguientePendiente`), API de catálogos, crear lote e interpretar |
 | `features/lotes` | `DetallePage` (etiqueta con QR, datos, descargar PNG), `FichaOrigenPage`, `ListaPage` (vacía), `QrLote`, `Recorrido`, API de detalle y ficha |
 
@@ -202,9 +200,9 @@ El diseño vigente está en [DESIGN.md](../../DESIGN.md) (paleta "Pruina", Archi
 
 ### Avisos para quien siga
 
-- **Después de cambiar de rama, reinicia `dev:mock`.** Vite se reinicia solo al ver los archivos de otra rama y no recupera el alias `@/` al volver: todas las páginas dan 500 "Failed to resolve import".
+- **Después de cambiar de rama, reinicia `dev`.** Vite se reinicia solo al ver los archivos de otra rama y no recupera el alias `@/` al volver: todas las páginas dan 500 "Failed to resolve import".
 - `pnpm dlx shadcn add` falla en esta PC (busca `pnpm` en el PATH). Se usa `corepack pnpm dlx shadcn@4.23.1 view <componente>`, se copia el código a `components/ui/` y se adapta a la marca.
-- `.claude/launch.json` tiene `frontend-mock` (puerto 5173, mocks) y `frontend-api` (puerto 5174, sin mocks) para el panel del navegador.
+- `.claude/launch.json` tiene `frontend-api` (puerto 5174, con la API local) para el panel del navegador. Necesita la base y la API levantadas.
 - Tamaños de texto propios (`text-codigo`, `text-titulo`, `text-fila`, `text-ayuda`) están registrados en `shared/utils.ts` para que `cn` no los confunda con colores. Si se agrega otro, regístralo ahí.
 - `qrcode.react` fija el tamaño con estilo en línea: se ajusta con `style`, no con clases.
 - Con `asChild`, el `Button` pasa un único hijo (requisito de `Slot`).
