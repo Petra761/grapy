@@ -1,6 +1,6 @@
 # Despliegue en Render
 
-Todo va en Render: una base **Render Postgres** y un **Web Service** con el `Dockerfile` de la raíz. Datos de la documentación de Render consultada el 2026-11-28; revísalos si algo no coincide.
+Todo va en Render: una base **Render Postgres** y un **Web Service** con el `Dockerfile` de la raíz. La imagen compila el frontend React y la API lo sirve: la app y la API comparten la misma URL, sin CORS. Datos de la documentación de Render consultada el 2026-11-28; revísalos si algo no coincide.
 
 ## Antes de empezar
 
@@ -81,6 +81,8 @@ curl https://grapy-xxxx.onrender.com/api/catalogos
 
 Debe devolver 5 productores, 8 variedades, 5 destinos y 3 zonas.
 
+Abre también `https://grapy-xxxx.onrender.com/` en el navegador: debe cargar la pantalla de recepción. Las rutas de React (`/lotes`, `/origen/{id}` del QR) funcionan al recargar o al abrirlas directamente; las rutas `/api` inexistentes responden 404 en JSON.
+
 ## 4. Conectarse a la base desde tu PC (opcional)
 
 Con la **External Database URL**. La lista de acceso de Render permite cualquier IP por defecto.
@@ -111,7 +113,4 @@ No subas esa URL a Git: lleva la clave.
 | `Falta la cadena de conexión` en los logs | Falta la variable `ConnectionStrings__Default` |
 | `POST /api/ia/interpretar` responde 503 | Falta `Groq__ApiKey` o `Groq__Model`, o Groq no responde. La causa queda en la columna `error` de `ia_registros` |
 | La primera petición tarda cerca de 1 min | El servicio gratis estaba dormido |
-
-## Pendiente
-
-- **Frontend:** cuando exista `frontend/`, el `Dockerfile` necesitará una etapa que compile React y lo copie a `wwwroot`, y la API tendrá que servirlo. La configuración de Render no cambia.
+| El build falla en la etapa `frontend` | Error de TypeScript o de `vite build`: reprodúcelo en local con `corepack pnpm build` |

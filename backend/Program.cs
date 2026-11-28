@@ -54,11 +54,20 @@ using (var scope = app.Services.CreateScope())
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// Frontend React compilado en wwwroot (solo existe en la imagen de Docker).
+app.UseStaticFiles();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.MapControllers();
+
+// Una ruta /api inexistente sigue siendo 404 con ProblemDetails, no la página de React.
+app.MapFallback("/api/{**ruta}", () => Results.NotFound());
+
+// Cualquier otra ruta (/lotes, /origen/{id}...) abre la app de React.
+app.MapFallbackToFile("index.html");
 
 app.Run();
